@@ -1,0 +1,1011 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Broker Portal — Prestige Black</title>
+<meta name="theme-color" content="#0a0a0a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="PB Broker">
+<link rel="manifest" href="broker.manifest.json">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="pb-config.js"></script>
+<style>
+  :root{
+    --bg:#0a0a0a; --bg2:#0e0e0f; --panel:#151517; --panel2:#1b1b1e;
+    --line:rgba(255,255,255,.10); --line2:rgba(255,255,255,.06);
+    --text:#f6f5f3; --muted:rgba(255,255,255,.56); --faint:rgba(255,255,255,.34);
+    --gold:#C9A962; --gold2:#e3cd96; --goldsoft:rgba(201,169,98,.12);
+    --ok:#34d399; --oksoft:rgba(52,211,153,.14);
+    --warn:#f59e0b; --warnsoft:rgba(245,158,11,.14);
+    --bad:#ef4444; --badsoft:rgba(239,68,68,.14);
+    --sans:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+    --serif:'Playfair Display',Georgia,'Times New Roman',serif;
+    --r:16px; --r2:12px;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+  html,body{margin:0; background:var(--bg); color:var(--text); font-family:var(--sans); font-size:16px; line-height:1.5; -webkit-font-smoothing:antialiased}
+  body{min-height:100dvh; padding-bottom:env(safe-area-inset-bottom)}
+  a{color:var(--gold); text-decoration:none}
+  button{font-family:inherit}
+  h1,h2,h3{margin:0; font-weight:700}
+  .serif{font-family:var(--serif)}
+  .muted{color:var(--muted)} .faint{color:var(--faint)}
+  .wrap{max-width:860px; margin:0 auto; padding:0 16px}
+
+  /* top bar */
+  header.top{position:sticky; top:0; z-index:40; background:rgba(10,10,10,.86); backdrop-filter:blur(12px); border-bottom:1px solid var(--line2)}
+  .top-inner{max-width:860px; margin:0 auto; padding:12px 16px; display:flex; align-items:center; gap:12px}
+  .brand{display:flex; flex-direction:column; line-height:1.05}
+  .brand .mk{font-family:var(--serif); font-weight:800; letter-spacing:.14em; font-size:16px}
+  .brand .sb{font-size:10px; letter-spacing:.32em; text-transform:uppercase; color:var(--gold)}
+  .top-spacer{flex:1}
+  .avatar{width:34px; height:34px; border-radius:50%; background:var(--goldsoft); border:1px solid rgba(201,169,98,.4); display:flex; align-items:center; justify-content:center; font-weight:700; color:var(--gold); font-size:14px; overflow:hidden; cursor:pointer}
+  .avatar img{width:100%; height:100%; object-fit:cover}
+  .ghost{background:transparent; border:1px solid var(--line); color:var(--muted); border-radius:10px; padding:7px 12px; font-size:13px; font-weight:600; cursor:pointer}
+  .ghost:hover{color:var(--text); border-color:rgba(255,255,255,.2)}
+
+  /* generic */
+  .panel{background:var(--panel); border:1px solid var(--line); border-radius:var(--r); padding:18px}
+  .panel+.panel{margin-top:14px}
+  .row{display:flex; gap:10px; flex-wrap:wrap}
+  .btn{display:inline-flex; align-items:center; justify-content:center; gap:8px; background:var(--gold); color:#0a0a0a; border:0; border-radius:12px; padding:13px 18px; font-weight:800; font-size:15px; cursor:pointer; transition:filter .15s, transform .05s}
+  .btn:hover{filter:brightness(1.06)} .btn:active{transform:translateY(1px)}
+  .btn[disabled]{opacity:.5; cursor:not-allowed}
+  .btn.sec{background:var(--panel2); color:var(--text); border:1px solid var(--line)}
+  .btn.sm{padding:9px 13px; font-size:13px; border-radius:10px}
+  .btn.block{width:100%}
+  label.fld{display:block; margin:0 0 12px}
+  label.fld .lab{display:block; font-size:12px; letter-spacing:.04em; text-transform:uppercase; color:var(--faint); margin:0 0 6px; font-weight:600}
+  input,select,textarea{width:100%; background:var(--bg2); color:var(--text); border:1px solid var(--line); border-radius:11px; padding:12px 13px; font-size:15px; font-family:inherit; outline:none; transition:border-color .15s}
+  input:focus,select:focus,textarea:focus{border-color:var(--gold)}
+  textarea{min-height:78px; resize:vertical}
+  .two{display:grid; grid-template-columns:1fr 1fr; gap:10px}
+  @media(max-width:520px){ .two{grid-template-columns:1fr} }
+  .pill{display:inline-flex; align-items:center; gap:6px; padding:4px 10px; border-radius:999px; font-size:12px; font-weight:700; letter-spacing:.02em}
+  .pill.ok{background:var(--oksoft); color:var(--ok)}
+  .pill.warn{background:var(--warnsoft); color:var(--warn)}
+  .pill.bad{background:var(--badsoft); color:var(--bad)}
+  .pill.gold{background:var(--goldsoft); color:var(--gold2)}
+  .pill.dim{background:rgba(255,255,255,.06); color:var(--muted)}
+  .hr{height:1px; background:var(--line2); margin:16px 0; border:0}
+  .err{background:var(--badsoft); border:1px solid rgba(239,68,68,.3); color:#fecaca; border-radius:10px; padding:10px 12px; font-size:13.5px; margin:0 0 12px}
+  .note{background:var(--goldsoft); border:1px solid rgba(201,169,98,.28); color:var(--gold2); border-radius:10px; padding:10px 12px; font-size:13.5px}
+  .kv{display:flex; justify-content:space-between; gap:12px; padding:6px 0; font-size:14px}
+  .kv .k{color:var(--muted)} .kv .v{font-weight:600; text-align:right}
+  .big{font-family:var(--serif); font-size:26px; font-weight:800}
+
+  /* auth gate */
+  #gate{min-height:calc(100dvh - 60px); display:flex; align-items:center; justify-content:center; padding:28px 16px}
+  .gatecard{width:100%; max-width:440px}
+  .hero-mk{font-family:var(--serif); font-weight:800; font-size:30px; letter-spacing:.02em; text-align:center}
+  .hero-sub{text-align:center; color:var(--muted); margin:8px 0 22px; font-size:14.5px}
+  .seg{display:flex; background:var(--bg2); border:1px solid var(--line); border-radius:12px; padding:4px; margin:0 0 18px}
+  .seg button{flex:1; background:transparent; border:0; color:var(--muted); font-weight:700; font-size:14px; padding:10px; border-radius:9px; cursor:pointer}
+  .seg button.on{background:var(--gold); color:#0a0a0a}
+
+  /* app tabs */
+  #app{display:none; padding:16px 0 90px}
+  .tabbar{position:fixed; bottom:0; left:0; right:0; z-index:40; background:rgba(12,12,13,.94); backdrop-filter:blur(12px); border-top:1px solid var(--line2); display:flex; padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+  .tabbar button{flex:1; background:transparent; border:0; color:var(--faint); font-size:10.5px; font-weight:700; letter-spacing:.02em; padding:8px 2px 6px; cursor:pointer; display:flex; flex-direction:column; align-items:center; gap:3px; text-transform:uppercase}
+  .tabbar button .ic{font-size:19px; line-height:1}
+  .tabbar button.on{color:var(--gold)}
+  .tabpanel{display:none} .tabpanel.on{display:block}
+  .sectitle{font-family:var(--serif); font-size:20px; font-weight:700; margin:2px 2px 12px}
+  .sub{color:var(--muted); font-size:13.5px; margin:-6px 2px 14px}
+
+  /* vehicle cards */
+  .vcard{display:flex; gap:13px; align-items:center; padding:13px; border:1px solid var(--line); border-radius:var(--r2); background:var(--panel2); margin-bottom:10px}
+  .vthumb{width:72px; height:54px; border-radius:9px; background:#000 center/cover no-repeat; flex:none; border:1px solid var(--line2)}
+  .vmeta{flex:1; min-width:0}
+  .vname{font-weight:700; font-size:15px}
+  .vrate{font-size:13px; color:var(--muted); margin-top:2px}
+  .vrate b{color:var(--gold2)}
+  .vcard .right{text-align:right; flex:none}
+
+  /* calendar */
+  .cal-head{display:flex; align-items:center; justify-content:space-between; margin:4px 0 10px}
+  .cal-nav{display:flex; gap:6px}
+  .cal-grid{display:grid; grid-template-columns:repeat(7,1fr); gap:5px}
+  .cal-dow{font-size:10px; text-align:center; color:var(--faint); text-transform:uppercase; letter-spacing:.06em; padding:2px 0}
+  .cal-cell{aspect-ratio:1/1; border-radius:9px; border:1px solid var(--line2); display:flex; flex-direction:column; align-items:center; justify-content:center; font-size:13px; background:var(--bg2); position:relative}
+  .cal-cell.pad{background:transparent; border:0}
+  .cal-cell.open{cursor:pointer}
+  .cal-cell.open:hover,.cal-cell.booked:hover,.cal-cell.blocked:hover{border-color:var(--gold)}
+  .cal-cell.booked{background:var(--badsoft); color:#fca5a5; border-color:rgba(239,68,68,.25); cursor:pointer}
+  .cal-cell.blocked{background:var(--warnsoft); color:#fcd34d; border-color:rgba(245,158,11,.25); cursor:pointer}
+  .cal-cell.past{opacity:.32; cursor:default}
+  .cal-cell .dot{width:4px; height:4px; border-radius:50%; margin-top:2px}
+  .legend{display:flex; gap:14px; flex-wrap:wrap; font-size:12px; color:var(--muted); margin-top:12px}
+  .legend span{display:inline-flex; align-items:center; gap:6px}
+  .legend i{width:10px; height:10px; border-radius:3px; display:inline-block}
+
+  /* checklist */
+  .chk{display:grid; grid-template-columns:1fr 1fr; gap:8px}
+  @media(max-width:520px){ .chk{grid-template-columns:1fr} }
+  .chk label{display:flex; align-items:center; gap:9px; padding:10px 12px; border:1px solid var(--line); border-radius:10px; background:var(--bg2); font-size:14px; cursor:pointer}
+  .chk input{width:auto}
+  .chk label.on{border-color:var(--gold); background:var(--goldsoft)}
+
+  /* trips */
+  .trip{border:1px solid var(--line); border-radius:var(--r2); background:var(--panel2); padding:13px; margin-bottom:10px}
+  .trip .th{display:flex; justify-content:space-between; gap:10px; align-items:flex-start}
+  .trip .tn{font-weight:700}
+  .trip .td{font-size:13px; color:var(--muted); margin-top:3px}
+  .empty{text-align:center; color:var(--faint); padding:26px 10px; font-size:14px}
+  .feed .fi{display:flex; gap:10px; padding:10px 0; border-bottom:1px solid var(--line2); font-size:13.5px}
+  .feed .fi:last-child{border-bottom:0}
+  .feed .fdot{width:8px; height:8px; border-radius:50%; margin-top:6px; flex:none; background:var(--gold)}
+
+  /* toast + overlays */
+  #toast{position:fixed; left:50%; bottom:86px; transform:translateX(-50%) translateY(20px); background:#1c1c20; border:1px solid var(--line); color:var(--text); padding:11px 16px; border-radius:12px; font-size:14px; font-weight:600; opacity:0; pointer-events:none; transition:all .22s; z-index:60; max-width:92vw; text-align:center}
+  #toast.show{opacity:1; transform:translateX(-50%) translateY(0)}
+  #toast.ok{border-color:rgba(52,211,153,.4)} #toast.bad{border-color:rgba(239,68,68,.4)}
+  .ov{position:fixed; inset:0; z-index:70; background:rgba(0,0,0,.6); backdrop-filter:blur(4px); display:none; align-items:flex-end; justify-content:center}
+  .ov.show{display:flex}
+  .sheet{width:100%; max-width:560px; background:var(--panel); border:1px solid var(--line); border-radius:18px 18px 0 0; padding:20px 18px calc(22px + env(safe-area-inset-bottom)); max-height:88dvh; overflow:auto}
+  .sheet h3{font-family:var(--serif); font-size:20px; margin-bottom:12px}
+  .instbar{position:fixed; left:12px; right:12px; bottom:84px; z-index:55; background:#161617; border:1px solid var(--line); border-radius:14px; padding:12px 14px; display:none; align-items:center; gap:12px; box-shadow:0 12px 40px rgba(0,0,0,.5)}
+  .instbar.show{display:flex}
+  .spin{width:16px; height:16px; border:2px solid rgba(10,10,10,.3); border-top-color:#0a0a0a; border-radius:50%; animation:sp .7s linear infinite; display:inline-block}
+  @keyframes sp{to{transform:rotate(360deg)}}
+  .loading{display:flex; align-items:center; justify-content:center; gap:10px; color:var(--muted); padding:28px; font-size:14px}
+  .loading .s2{width:18px;height:18px;border:2px solid var(--line);border-top-color:var(--gold);border-radius:50%;animation:sp .7s linear infinite}
+  /* ---- Overview (Phase 5) ---- */
+  .ovhello{font-family:var(--serif); font-size:24px; font-weight:800; margin:2px 2px 2px; letter-spacing:.2px}
+  .ovsub{color:var(--muted); font-size:13.5px; margin:0 2px 16px}
+  .kpi-hero{background:linear-gradient(135deg,rgba(201,169,98,.17),rgba(201,169,98,.05)); border:1px solid rgba(201,169,98,.32); border-radius:16px; padding:18px 18px 16px; margin-bottom:12px}
+  .kpi-hero-lab{color:var(--gold2); font-size:12px; letter-spacing:.06em; text-transform:uppercase; font-weight:700}
+  .kpi-hero-val{font-size:38px; font-weight:800; color:#fff; line-height:1.05; margin-top:6px; font-variant-numeric:tabular-nums}
+  .kpi-hero-sub{color:var(--muted); font-size:13px; margin-top:5px}
+  .kpi-row{display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-bottom:12px}
+  .kpi{background:var(--panel); border:1px solid var(--line); border-radius:13px; padding:13px 10px; text-align:center}
+  .kpi-v{font-size:24px; font-weight:800; color:var(--text); font-variant-numeric:tabular-nums}
+  .kpi-l{color:var(--muted); font-size:11.5px; letter-spacing:.03em; text-transform:uppercase; margin-top:3px; font-weight:600}
+  .ovcard{background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:14px 15px; margin-bottom:12px; cursor:pointer}
+  .ovcard:hover{border-color:var(--gold)}
+  .ovcard-lab{color:var(--faint); font-size:11px; letter-spacing:.05em; text-transform:uppercase; font-weight:700}
+  .ovcard-main{font-weight:700; font-size:17px; margin-top:4px}
+  .ovcard-sub{color:var(--muted); font-size:13px; margin-top:2px}
+  .ovcard-net{color:var(--gold2); font-weight:700; font-size:14px; margin-top:6px}
+  .ovactions{display:flex; flex-direction:column; gap:9px; margin-top:4px}
+  .ovactions .ghost{width:100%; padding:12px; font-size:14px; border-radius:12px; text-align:center}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="top-inner">
+    <div class="brand"><span class="mk">PRESTIGE BLACK</span><span class="sb">Broker Portal</span></div>
+    <div class="top-spacer"></div>
+    <div id="topRight"></div>
+  </div>
+</header>
+
+<!-- ====================== AUTH GATE ====================== -->
+<section id="gate">
+  <div class="gatecard">
+    <div class="hero-mk serif">Broker Portal</div>
+    <div class="hero-sub">Live fleet availability &amp; instant booking requests for your clients.</div>
+
+    <div class="seg">
+      <button id="segSignin" class="on" onclick="setGate('signin')">Sign in</button>
+      <button id="segApply" onclick="setGate('apply')">Apply</button>
+    </div>
+
+    <!-- SIGN IN -->
+    <div id="viewSignin" class="panel">
+      <div id="siErr"></div>
+      <div id="siStep1">
+        <label class="fld"><span class="lab">Broker email</span>
+          <input id="siEmail" type="email" inputmode="email" autocomplete="email" placeholder="you@company.com"></label>
+        <button class="btn block" id="siSend" onclick="siRequest()">Send login code</button>
+        <p class="faint" style="font-size:12.5px;margin:12px 2px 0">Only approved broker emails can sign in. Not a partner yet? Switch to <a href="javascript:void(0)" onclick="setGate('apply')">Apply</a>.</p>
+      </div>
+      <div id="siStep2" style="display:none">
+        <p class="muted" style="font-size:14px;margin:0 2px 12px">Enter the 6-digit code we emailed to <b id="siEmailEcho" style="color:var(--text)"></b>.</p>
+        <label class="fld"><span class="lab">Login code</span>
+          <input id="siCode" type="text" inputmode="numeric" maxlength="6" placeholder="------" style="letter-spacing:10px;text-align:center;font-size:22px;font-family:var(--serif)"></label>
+        <button class="btn block" id="siVerify" onclick="siVerify()">Verify &amp; enter</button>
+        <div class="row" style="margin-top:10px;justify-content:space-between">
+          <button class="ghost" onclick="siBack()">Change email</button>
+          <button class="ghost" id="siResend" onclick="siRequest(true)">Resend code</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- APPLY -->
+    <div id="viewApply" class="panel" style="display:none">
+      <div id="apErr"></div>
+      <div id="apForm">
+        <div class="two">
+          <label class="fld"><span class="lab">First name</span><input id="apFirst" type="text" autocomplete="given-name"></label>
+          <label class="fld"><span class="lab">Last name</span><input id="apLast" type="text" autocomplete="family-name"></label>
+        </div>
+        <label class="fld"><span class="lab">Email</span><input id="apEmail" type="email" inputmode="email" autocomplete="email"></label>
+        <label class="fld"><span class="lab">Phone</span><input id="apPhone" type="tel" inputmode="tel" autocomplete="tel"></label>
+        <label class="fld"><span class="lab">Website <span class="faint">(optional)</span></span><input id="apSite" type="text" placeholder="https://"></label>
+        <label class="fld"><span class="lab">Social handles</span><textarea id="apSocial" placeholder="@instagram, @tiktok, Facebook page, etc."></textarea></label>
+        <button class="btn block" id="apSubmit" onclick="apSubmit()">Submit application</button>
+        <p class="faint" style="font-size:12.5px;margin:12px 2px 0">We review every application. You'll get an email the moment you're approved.</p>
+      </div>
+      <div id="apDone" style="display:none">
+        <div style="text-align:center;padding:14px 4px">
+          <div style="font-size:40px">✓</div>
+          <h3 class="serif" style="font-size:22px;margin:8px 0">Application received</h3>
+          <p class="muted" style="font-size:14px">Thank you. We'll review your details and email you at the address you provided once you're approved for the Broker Portal.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ====================== APP ====================== -->
+<main id="app" class="wrap">
+
+  <!-- OVERVIEW (Phase 5) -->
+  <section id="tab-overview" class="tabpanel on">
+    <div id="ovBody"><div class="loading"><span class="s2"></span> Loading&hellip;</div></div>
+  </section>
+
+  <!-- SEARCH -->
+  <section id="tab-search" class="tabpanel">
+    <div class="sectitle">Find availability</div>
+    <div class="sub">Search the whole fleet for your client's dates. Prices shown are your <b style="color:var(--gold2)">net</b> rate.</div>
+    <div class="panel">
+      <div class="two">
+        <label class="fld"><span class="lab">Pickup date</span><input id="seFrom" type="date"></label>
+        <label class="fld"><span class="lab">Return date</span><input id="seTo" type="date"></label>
+      </div>
+      <div class="two">
+        <label class="fld"><span class="lab">Pickup time</span><input id="seFromT" type="time" value="10:00"></label>
+        <label class="fld"><span class="lab">Return time</span><input id="seToT" type="time" value="10:00"></label>
+      </div>
+      <button class="btn block" id="seGo" onclick="runSearch()">Search fleet</button>
+    </div>
+    <div id="seResults" style="margin-top:14px"></div>
+  </section>
+
+  <!-- CALENDAR -->
+  <section id="tab-cal" class="tabpanel">
+    <div class="sectitle">Vehicle calendar</div>
+    <div class="sub">Exact booked vs. open days for one vehicle. Tap an open day to start a request.</div>
+    <div class="panel">
+      <label class="fld"><span class="lab">Vehicle</span><select id="calVeh" onchange="loadCalendar()"></select></label>
+      <div class="cal-head">
+        <div class="cal-nav"><button class="ghost" onclick="calMonth(-1)">‹</button><button class="ghost" onclick="calMonth(1)">›</button></div>
+        <div id="calLabel" class="serif" style="font-size:17px;font-weight:700"></div>
+        <div id="calRate" class="pill gold">—</div>
+      </div>
+      <div id="calBody"><div class="loading"><span class="s2"></span> Loading…</div></div>
+      <div class="legend">
+        <span><i style="background:var(--bg2);border:1px solid var(--line)"></i> Open</span>
+        <span><i style="background:rgba(239,68,68,.4)"></i> Booked</span>
+        <span><i style="background:rgba(245,158,11,.4)"></i> Maintenance</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- REQUEST -->
+  <section id="tab-request" class="tabpanel">
+    <div class="sectitle">New booking request</div>
+    <div class="sub">Submit your client's details. We confirm, then it's locked and logged.</div>
+    <div class="panel">
+      <div id="rqErr"></div>
+      <div id="rqModeWrap" style="display:flex;gap:8px;margin-bottom:12px">
+        <button type="button" id="rqModeDaily" onclick="rqSetMode('daily')">Car rental</button>
+        <button type="button" id="rqModeHourly" onclick="rqSetMode('hourly')">Hourly event</button>
+      </div>
+      <label class="fld"><span class="lab">Vehicle</span><select id="rqVeh" onchange="rqQuote()"></select></label>
+      <label class="fld" id="rqEventTypeWrap" style="display:none"><span class="lab">Event type</span><select id="rqEventType" onchange="rqRender()"><option>Photoshoot</option><option>Wedding</option><option>Videoshoot</option><option>Music video</option><option>Promo / content shoot</option><option>Other</option></select></label>
+      <div class="two">
+        <label class="fld"><span class="lab" id="rqFromLab">Pickup date</span><input id="rqFrom" type="date" onchange="rqQuote()"></label>
+        <label class="fld" id="rqToWrap"><span class="lab">Return date</span><input id="rqTo" type="date" onchange="rqQuote()"></label>
+      </div>
+      <div class="two">
+        <label class="fld"><span class="lab" id="rqFromTLab">Pickup time</span><input id="rqFromT" type="time" value="10:00" onchange="rqQuote()"></label>
+        <label class="fld"><span class="lab" id="rqToTLab">Return time</span><input id="rqToT" type="time" value="10:00" onchange="rqQuote()"></label>
+      </div>
+      <hr class="hr">
+      <div class="lab" style="font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--faint);font-weight:600;margin:0 2px 10px">Your client</div>
+      <div class="two">
+        <label class="fld"><span class="lab">First name</span><input id="rqCFirst" type="text"></label>
+        <label class="fld"><span class="lab">Last name</span><input id="rqCLast" type="text"></label>
+      </div>
+      <div class="two">
+        <label class="fld"><span class="lab">Client email</span><input id="rqCEmail" type="email" inputmode="email"></label>
+        <label class="fld"><span class="lab">Client phone</span><input id="rqCPhone" type="tel" inputmode="tel"></label>
+      </div>
+      <hr class="hr">
+      <div class="lab" style="font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--faint);font-weight:600;margin:0 2px 10px">Your pricing</div>
+      <label class="fld"><span class="lab" id="rqClientTotalLab">Rental total you&#39;re charging your client <span class="faint">($, before add-ons)</span></span><input id="rqClientTotal" type="number" min="0" inputmode="decimal" placeholder="0" oninput="rqRender()"></label>
+      <label class="fld" style="margin-top:4px"><span class="lab">Add-ons / extras <span class="faint">(check what you&#39;re providing, then enter what you charged)</span></span></label>
+      <div id="rqExtras"></div>
+      <label class="fld" style="margin-top:12px"><span class="lab">Notes <span class="faint">(occasion, special requests)</span></span><textarea id="rqNotes"></textarea></label>
+      <div id="rqQuoteBox" class="note" style="display:none;margin:12px 0"></div>
+      <button class="btn block" id="rqSubmit" onclick="rqSubmit()">Submit request</button>
+    </div>
+  </section>
+
+  <!-- TRIPS -->
+  <section id="tab-trips" class="tabpanel">
+    <div class="sectitle">My trips</div>
+    <div class="sub">Everything you've brokered — pending, upcoming, past, and decisions.</div>
+    <div id="tripsBody"><div class="loading"><span class="s2"></span> Loading…</div></div>
+  </section>
+
+  <!-- ACCOUNT -->
+  <section id="tab-account" class="tabpanel">
+    <div class="sectitle">Account</div>
+    <div class="panel" id="acctPanel"><div class="loading"><span class="s2"></span> Loading…</div></div>
+  </section>
+
+</main>
+
+<!-- bottom nav -->
+<nav class="tabbar" id="tabbar" style="display:none">
+  <button data-tab="overview" class="on" onclick="switchTab('overview')"><span class="ic">&#x1F3E0;</span>Home</button>
+  <button data-tab="search" onclick="switchTab('search')"><span class="ic">🔎</span>Search</button>
+  <button data-tab="cal" onclick="switchTab('cal')"><span class="ic">📅</span>Calendar</button>
+  <button data-tab="request" onclick="switchTab('request')"><span class="ic">✦</span>Request</button>
+  <button data-tab="trips" onclick="switchTab('trips')"><span class="ic">🧾</span>Trips</button>
+</nav>
+
+<div class="instbar" id="instbar">
+  <div style="flex:1"><div style="font-weight:700;font-size:14px">Install &amp; start</div><div class="faint" style="font-size:12.5px">Download the Broker Portal to your Home Screen &#8212; open it like an app and stay signed in.</div></div>
+  <button class="btn sm" id="instBtn" onclick="doInstall()">Install</button>
+  <button class="ghost" onclick="dismissInstall()">✕</button>
+</div>
+
+<div class="ov" id="ov"><div class="sheet" id="ovSheet"></div></div>
+<div id="toast"></div>
+
+<script>
+/* ============================ config ============================ */
+var WORKER = (typeof PB_WORKER !== 'undefined' ? PB_WORKER : 'https://pb-booking.prestigeblackcorp.workers.dev');
+var VAPID  = (typeof PB_VAPID_PUBLIC !== 'undefined' ? PB_VAPID_PUBLIC : '');
+var FLAGS  = (typeof PB_FLAGS !== 'undefined' ? PB_FLAGS : {});
+var KEYS   = (typeof PB_KEYS !== 'undefined' ? PB_KEYS : {});
+var K_TOKEN = (KEYS.brokerToken || 'pb_broker_token');
+var K_EMAIL = (KEYS.brokerEmail || 'pb_broker_email');
+var K_LAST = 'pb_broker_lastActive';
+var IDLE_MAX = 30*24*3600*1000;   // 30-day sliding session; resets on any activity
+var K_A2HS  = 'pb_a2hs_installed_broker';
+
+var TOKEN = localStorage.getItem(K_TOKEN) || '';
+var ME = null;            // /broker/me payload
+var FLEET = [];           // /fleet-catalog vehicles
+var EXTRAS = [
+  {label:'Professional photos', key:'photo',     def:300, evHide:true},
+  {label:'Champagne service',   key:'champagne', def:150},
+  {label:'Decor',               key:'decor',     def:100},
+  {label:'Red carpet',          key:'redcarpet', def:125},
+  {label:'Bouquet',             key:'bouquet',   def:200},
+  {label:'Pet fee',             key:'pet',       def:50},
+  {label:'Delivery',            key:'delivery',  def:120, modes:true},
+  {label:'Double Miles',        key:'unlimited', def:150, perDay:true, evHide:true}
+];
+var _siEmail = '', _siToken = '';
+
+/* ============================ helpers ============================ */
+function $(id){ return document.getElementById(id); }
+function esc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function money(n){ n=Number(n)||0; return '$'+n.toLocaleString('en-US',{minimumFractionDigits:0,maximumFractionDigits:2}); }
+function toast(msg, kind){ var t=$('toast'); t.textContent=msg; t.className='show'+(kind?' '+kind:''); clearTimeout(t._h); t._h=setTimeout(function(){ t.className=''; }, 2600); }
+function mdy(iso){ var m=/^(\d{4})-(\d{2})-(\d{2})/.exec(String(iso||'')); return m?(m[2]+'/'+m[3]+'/'+m[1]):String(iso||''); }
+function h12(hhmm){ var m=/^(\d{1,2}):(\d{2})/.exec(String(hhmm||'')); if(!m) return ''; var h=+m[1], mn=m[2], ap=h>=12?'PM':'AM'; h=h%12; if(h===0)h=12; return h+':'+mn+' '+ap; }
+function cst(iso, hhmm){ var d=mdy(iso); var t=hhmm?h12(hhmm):''; return d+(t?(', '+t+' CT'):''); }
+function todayISO(){ var d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+
+function api(path, body, opts){
+  opts = opts || {};
+  var o = { method: opts.method||'POST', headers:{'Content-Type':'application/json'} };
+  if (o.method!=='GET') o.body = JSON.stringify(body||{});
+  return fetch(WORKER+path, o).then(function(r){
+    return r.json().catch(function(){ return {}; }).then(function(j){
+      if(!r.ok){ var e=new Error(j&&j.error?j.error:('Request failed ('+r.status+')')); e.status=r.status; e.data=j; throw e; }
+      return j;
+    });
+  });
+}
+function showErr(id, msg){ var el=$(id); if(!el) return; el.innerHTML = msg?('<div class="err">'+esc(msg)+'</div>'):''; }
+function busy(btn, on, label){ if(!btn) return; if(on){ btn._t=btn.innerHTML; btn.disabled=true; btn.innerHTML='<span class="spin"></span> '+(label||'Working…'); } else { btn.disabled=false; if(btn._t) btn.innerHTML=btn._t; } }
+
+/* ============================ auth gate ============================ */
+function setGate(which){
+  $('segSignin').classList.toggle('on', which==='signin');
+  $('segApply').classList.toggle('on', which==='apply');
+  $('viewSignin').style.display = which==='signin'?'block':'none';
+  $('viewApply').style.display = which==='apply'?'block':'none';
+}
+function siBack(){ $('siStep1').style.display='block'; $('siStep2').style.display='none'; showErr('siErr',''); }
+function siRequest(isResend){
+  var email=($('siEmail').value||'').trim().toLowerCase();
+  showErr('siErr','');
+  if(!/^[^\s@]+@[^\s@]+\.[a-zA-Z]{2,}$/.test(email)){ showErr('siErr','Enter a valid email.'); return; }
+  var btn = isResend ? $('siResend') : $('siSend');
+  busy(btn, true, isResend?'Sending…':'Sending…');
+  api('/broker/request-otp', {email:email}).then(function(j){
+    _siEmail=email; _siToken=j.otpToken||'';
+    $('siEmailEcho').textContent=email;
+    $('siStep1').style.display='none'; $('siStep2').style.display='block';
+    $('siCode').value=''; $('siCode').focus();
+    toast('Code sent','ok');
+  }).catch(function(e){ showErr('siErr', e.message); })
+    .then(function(){ busy(btn,false); });
+}
+function siVerify(){
+  var code=($('siCode').value||'').trim();
+  showErr('siErr','');
+  if(!/^\d{6}$/.test(code)){ showErr('siErr','Enter the 6-digit code.'); return; }
+  var btn=$('siVerify'); busy(btn,true,'Verifying…');
+  api('/broker/verify-otp', {email:_siEmail, otp:code, otpToken:_siToken}).then(function(j){
+    TOKEN=j.token; localStorage.setItem(K_TOKEN, TOKEN); localStorage.setItem(K_EMAIL, _siEmail);
+    enterApp();
+  }).catch(function(e){ showErr('siErr', e.message); busy(btn,false); });
+}
+function apSubmit(){
+  showErr('apErr','');
+  var p={ firstName:($('apFirst').value||'').trim(), lastName:($('apLast').value||'').trim(),
+          email:($('apEmail').value||'').trim().toLowerCase(), phone:($('apPhone').value||'').trim(),
+          website:($('apSite').value||'').trim(), socials:($('apSocial').value||'').trim() };
+  if(!p.firstName||!p.lastName||!p.phone||!p.email){ showErr('apErr','First name, last name, phone, and email are required.'); return; }
+  if(!/^[^\s@]+@[^\s@]+\.[a-zA-Z]{2,}$/.test(p.email)){ showErr('apErr','Enter a valid email.'); return; }
+  var btn=$('apSubmit'); busy(btn,true,'Submitting…');
+  api('/broker/apply', p).then(function(j){
+    if(j.alreadyApproved){ setGate('signin'); $('siEmail').value=p.email; toast('You already have an account — sign in','ok'); busy(btn,false); return; }
+    $('apForm').style.display='none'; $('apDone').style.display='block';
+  }).catch(function(e){ showErr('apErr', e.message); busy(btn,false); });
+}
+
+/* ============================ boot / app ============================ */
+function enterApp(){
+  $('gate').style.display='none';
+  $('app').style.display='block';
+  $('tabbar').style.display='flex';
+  loadMe().then(function(){ loadFleet(); renderOverview(); });
+  registerPush();
+  maybeShowInstall();
+  bumpActive();
+  ['click','keydown','touchstart','visibilitychange'].forEach(function(ev){ document.addEventListener(ev, onBrokerActive, {passive:true}); });
+}
+/* 30-day sliding session: stamp last-active locally on every interaction; re-verify with the
+   server (which slides its own token exp) at most every 5 min of active use. */
+function bumpActive(){ try{ localStorage.setItem(K_LAST, String(Date.now())); }catch(e){} }
+var _brokerLastSlide = Date.now();
+function onBrokerActive(){
+  bumpActive();
+  if(document.visibilityState==='visible' && TOKEN && (Date.now()-_brokerLastSlide)>300000){ _brokerLastSlide=Date.now(); loadMe(); }
+}
+function signOut(){
+  try{ if(TOKEN) api('/push/unsubscribe',{role:'broker',token:TOKEN,endpoint:(ME&&ME._endpoint)||''}).catch(function(){}); }catch(e){}
+  localStorage.removeItem(K_TOKEN); localStorage.removeItem(K_EMAIL); localStorage.removeItem(K_LAST); TOKEN=''; ME=null;
+  location.reload();
+}
+function topRight(){
+  var el=$('topRight');
+  if(!TOKEN||!ME){ el.innerHTML=''; return; }
+  var ph=ME.profile&&ME.profile.photo;
+  var initials=((ME.profile&&ME.profile.name)||'B').trim().split(/\s+/).map(function(w){return w[0];}).slice(0,2).join('').toUpperCase();
+  el.innerHTML='<div class="avatar" onclick="switchTab(\'account\')">'+(ph?'<img src="'+esc(ph)+'">':esc(initials))+'</div>';
+}
+function switchTab(tab){
+  document.querySelectorAll('.tabpanel').forEach(function(p){ p.classList.remove('on'); });
+  var panel=$('tab-'+tab); if(panel) panel.classList.add('on');
+  document.querySelectorAll('.tabbar button').forEach(function(b){ b.classList.toggle('on', b.getAttribute('data-tab')===tab); });
+  window.scrollTo(0,0);
+  if(tab==='overview') renderOverview();
+  if(tab==='trips') renderTrips();
+  if(tab==='account') renderAccount();
+  if(tab==='cal'){
+    if(FLEET.length){ if(!$('calVeh').value && $('calVeh').options.length) $('calVeh').selectedIndex=0; if($('calVeh').value) loadCalendar(); }
+    else { $('calBody').innerHTML='<div class="empty">Fleet is still loading \u2014 try again in a moment.</div>'; }
+  }
+}
+
+function loadMe(){
+  return api('/broker/me', {token:TOKEN}).then(function(j){
+    ME=j; topRight();
+    return j;
+  }).catch(function(e){
+    if(e.status===401||e.status===403){ localStorage.removeItem(K_TOKEN); TOKEN=''; location.reload(); return; }
+    toast('Could not load your account','bad');
+  });
+}
+function loadFleet(){
+  return api('/fleet-catalog', null, {method:'GET'}).then(function(j){
+    FLEET=(j.vehicles||[]).filter(function(v){ return v && v.name && v.type!=='chauffeur'; });
+    fillVehSelects();
+  }).catch(function(){});
+}
+function fillVehSelects(){
+  var opts='<option value="">Select a vehicle…</option>'+FLEET.map(function(v){ return '<option value="'+esc(v.name)+'">'+esc(v.name)+'</option>'; }).join('');
+  var calV=$('calVeh'), rqV=$('rqVeh');
+  calV.innerHTML=FLEET.map(function(v){ return '<option value="'+esc(v.name)+'">'+esc(v.name)+'</option>'; }).join('');
+  rqV.innerHTML=opts;
+  // extras checklist -- each row: checkbox + "PB keeps" hint (+ delivery mode) + "what you charged" input
+  $('rqExtras').innerHTML=EXTRAS.map(function(x,i){
+    var modeSel = x.modes ? '<select id="exMode'+i+'" onchange="exDelMode('+i+')" style="display:none;width:auto;font-size:12px;padding:6px 8px;border-radius:9px"><option value="oneway">One-way $120</option><option value="roundtrip">Round-trip $220</option></select>' : '';
+    var hint = x.modes ? 'PB keeps $120' : ('PB keeps $'+x.def+(x.perDay?'/day':''));
+    return '<div class="exrow" id="exrow'+i+'" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:9px 2px;border-bottom:1px solid var(--line2)">'
+      +'<label style="display:flex;align-items:center;gap:9px;flex:1;min-width:130px;margin:0;cursor:pointer;font-size:14px"><input type="checkbox" id="exChk'+i+'" onchange="exToggle('+i+')" style="width:auto">'+esc(x.label)+'</label>'
+      +'<span class="faint" id="exHint'+i+'" style="font-size:12px;white-space:nowrap">'+hint+'</span>'
+      + modeSel
+      +'<input type="number" id="exAmt'+i+'" min="0" inputmode="decimal" placeholder="'+x.def+'" oninput="rqRender()" style="display:none;width:84px;font-size:14px;text-align:right;padding:7px 9px">'
+      +'</div>';
+  }).join('');
+  rqSetMode('daily');   // apply initial booking-mode styling + labels
+}
+
+/* ============================ SEARCH ============================ */
+function runSearch(){
+  var from=$('seFrom').value, to=$('seTo').value||from;
+  if(!from){ toast('Pick a pickup date','bad'); return; }
+  var btn=$('seGo'); busy(btn,true,'Searching…');
+  api('/broker/search', { token:TOKEN, pickupDate:from, dropoffDate:to, pickupTime:$('seFromT').value||'10:00', dropoffTime:$('seToT').value||'10:00' })
+  .then(function(j){
+    var box=$('seResults');
+    var head='<div class="sub" style="margin:0 2px 10px">'+esc(mdy(from))+(to&&to!==from?(' → '+esc(mdy(to))):'')+' · '+j.days+' day'+(j.days===1?'':'s')+' · your rate is <b style="color:var(--gold2)">'+j.discountPct+'% off</b></div>';
+    var cards=(j.vehicles||[]).map(function(v){
+      var st = v.available ? '<span class="pill ok">Available</span>'
+             : (v.blocked ? '<span class="pill warn">Maintenance</span>'
+             : '<span class="pill bad">Booked</span>');
+      var next = (!v.available && v.freeDate) ? '<div class="faint" style="font-size:12px;margin-top:4px">Next free: '+esc(cst(v.freeDate, v.freeTime))+'</div>' : '';
+      var reqBtn = v.available ? '<button class="btn sm" style="margin-top:8px" onclick="prefillRequest(\''+esc(v.vehicle).replace(/'/g,"\\'")+'\')">Request</button>' : '';
+      return '<div class="vcard">'
+        +'<div class="vthumb" style="'+(v.img?('background-image:url('+esc(v.img)+')'):'')+'"></div>'
+        +'<div class="vmeta"><div class="vname">'+esc(v.vehicle)+'</div>'
+        +'<div class="vrate"><b>'+money(v.netDaily)+'</b>/day net · total <b>'+money(v.netTotal)+'</b> <span class="faint">+ '+money(v.deposit)+' deposit</span></div>'
+        +next+'</div>'
+        +'<div class="right">'+st+reqBtn+'</div></div>';
+    }).join('');
+    box.innerHTML=head+(cards||'<div class="empty">No fleet vehicles found.</div>');
+  }).catch(function(e){ toast(e.message,'bad'); })
+    .then(function(){ busy(btn,false); });
+}
+function prefillRequest(veh){
+  switchTab('request');
+  $('rqVeh').value=veh; $('rqFrom').value=$('seFrom').value; $('rqTo').value=$('seTo').value;
+  $('rqFromT').value=$('seFromT').value; $('rqToT').value=$('seToT').value;
+  rqQuote();
+}
+
+/* ============================ CALENDAR ============================ */
+var _calYM=null, _calData=null;
+function calMonth(delta){ if(!_calYM) return; var d=new Date(_calYM.y, _calYM.m+delta, 1); _calYM={y:d.getFullYear(), m:d.getMonth()}; loadCalendar(); }
+function loadCalendar(){
+  var veh=$('calVeh').value; if(!veh){ $('calBody').innerHTML='<div class="empty">Select a vehicle to see its calendar.</div>'; return; }
+  var now=new Date(); if(!_calYM) _calYM={y:now.getFullYear(), m:now.getMonth()};
+  $('calBody').innerHTML='<div class="loading"><span class="s2"></span> Loading…</div>';
+  var from=new Date(_calYM.y,_calYM.m,1), to=new Date(_calYM.y,_calYM.m+1,0);
+  var iso=function(d){ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); };
+  api('/broker/availability', { token:TOKEN, vehicle:veh, from:iso(from), to:iso(to) }).then(function(j){
+    _calData=j; $('calRate').textContent=money(j.netDaily)+'/day net';
+    renderCalendar();
+  }).catch(function(e){ $('calBody').innerHTML='<div class="empty">'+esc(e.message)+'</div>'; });
+}
+function renderCalendar(){
+  if(!_calYM) return;
+  var y=_calYM.y, m=_calYM.m;
+  var names=['January','February','March','April','May','June','July','August','September','October','November','December'];
+  $('calLabel').textContent=names[m]+' '+y;
+  var first=new Date(y,m,1).getDay(), days=new Date(y,m+1,0).getDate();
+  var busyR=(_calData&&_calData.busy)||[], blockR=(_calData&&_calData.blocked)||[];
+  var tISO=todayISO();
+  var inRanges=function(dISO, ranges, sKey, eKey){ return ranges.some(function(r){ var s=r[sKey]||r.from||r.pickupDate||'', e=r[eKey]||r.to||r.dropoffDate||s; return s && dISO>=s.slice(0,10) && dISO<=(e||s).slice(0,10); }); };
+  var dow=['S','M','T','W','T','F','S'].map(function(d){ return '<div class="cal-dow">'+d+'</div>'; }).join('');
+  var cells='';
+  for(var i=0;i<first;i++) cells+='<div class="cal-cell pad"></div>';
+  for(var day=1; day<=days; day++){
+    var dISO=y+'-'+String(m+1).padStart(2,'0')+'-'+String(day).padStart(2,'0');
+    var dayBusy=busyR.filter(function(r){ var s=(r.pickupDate||r.date||'').slice(0,10), e=(r.dropoffDate||s||'').slice(0,10); return s && dISO>=s && dISO<=(e||s); });
+    var booked=dayBusy.length>0;
+    var blocked=inRanges(dISO, blockR, 'from','to');
+    var isEvent=booked && dayBusy.some(function(r){ return r.kind==='event'; });
+    var past=dISO<tISO;
+    var cls='cal-cell '+(blocked?'blocked':booked?'booked':'open')+(past?' past':'');
+    var click=past?'':(' onclick="calDay(\''+dISO+'\')"');
+    var dot=(!past && isEvent)?'<span class="dot" style="background:var(--gold)"></span>':'';
+    cells+='<div class="'+cls+'"'+click+'>'+day+dot+'</div>';
+  }
+  $('calBody').innerHTML='<div class="cal-grid">'+dow+cells+'</div>';
+}
+function calPick(dISO){
+  switchTab('request');
+  $('rqVeh').value=$('calVeh').value; $('rqFrom').value=dISO; $('rqTo').value=dISO; _rqRateKey=''; _rqHrVeh=''; rqQuote();
+  toast('Dates set — fill in your client','ok');
+}
+function calNice(dISO){ try{ return new Date(dISO+'T00:00:00').toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric',year:'numeric'}); }catch(e){ return dISO; } }
+// Open day -> start a request. Booked/blocked day -> show what's on the car that day (ends + turnaround, or the
+// event + its time window) WITHOUT any customer identity -- the busy payload carries dates/times + event type only.
+function calDay(dISO){
+  var busyR=(_calData&&_calData.busy)||[], blockR=(_calData&&_calData.blocked)||[];
+  var covers=function(s,e){ s=(s||'').slice(0,10); e=(e||s||'').slice(0,10); return s && dISO>=s && dISO<=(e||s); };
+  var dayBusy=busyR.filter(function(r){ return covers(r.pickupDate||r.date, r.dropoffDate); });
+  var dayBlock=blockR.filter(function(r){ return covers(r.from||r.start, r.to||r.end); });
+  if(!dayBusy.length && !dayBlock.length){ calPick(dISO); return; }
+  var t12=function(t){ t=String(t||''); var p=t.split(':'); if(p.length<2) return t||'--'; var h=+p[0]||0; return (((h+11)%12)+1)+':'+p[1]+(h<12?'am':'pm'); };
+  var sd=function(d){ d=(d||'').slice(0,10); if(!d||d===dISO) return ''; var p=d.split('-'); return ' '+(+p[1])+'/'+(+p[2]); };
+  var rows='';
+  dayBlock.forEach(function(r){ rows+='<div class="kv"><span class="k">Unavailable</span><span class="v">'+esc(r.reason||'Maintenance')+'</span></div>'; });
+  dayBusy.forEach(function(r){
+    if(r.kind==='event'){
+      rows+='<div class="kv"><span class="k">Booked</span><span class="v">for \u201c'+esc(r.eventType||'event')+'\u201d \u00b7 '+esc(t12(r.pickupTime))+'\u2013'+esc(t12(r.dropoffTime))+'</span></div>';
+    } else {
+      rows+='<div class="kv"><span class="k">Booked</span><span class="v">returns '+esc(t12(r.dropoffTime))+esc(sd(r.dropoffDate))+'</span></div>';
+      if(r.freeAfterTime) rows+='<div class="kv"><span class="k">Free after</span><span class="v">'+esc(t12(r.freeAfterTime))+esc(sd(r.freeAfterDate))+' <span class="faint">(turnaround buffer)</span></span></div>';
+    }
+  });
+  openSheet('<h3>'+esc($('calVeh').value||'')+'</h3><p class="muted" style="font-size:13px;margin:0 0 10px">'+esc(calNice(dISO))+'</p>'+rows
+    +'<button class="btn block" style="margin-top:14px" onclick="calPickVeh()">Request this car \u2014 pick dates</button>');
+}
+function calPickVeh(){ closeSheet(); switchTab('request'); if($('rqVeh')) $('rqVeh').value=$('calVeh').value; _rqRateKey=''; _rqHrVeh=''; rqQuote(); toast('Pick your client\u2019s dates','ok'); }
+
+/* ============================ REQUEST ============================ */
+var _rqPbRental = 0, _rqRateKey = '';   // cached PB rental take (netTotal) for the current vehicle+window; -1 = loading
+var _rqMode = 'daily';                  // 'daily' car rental | 'hourly' non-driving event
+var _rqHourlyRate = -1, _rqHrVeh = '';  // cached per-car hourly rate ($/hr); -1 = loading
+function rqDays(){ var f=$('rqFrom').value, t=$('rqTo').value||f; if(!f) return 0; var d=Math.round((Date.parse(t)-Date.parse(f))/86400000); return Math.max(1,(isFinite(d)?d:0)||1); }
+// Hours between start and end on the event day (fractional ok); 0 if not set / non-positive.
+function rqHours(){ var d=$('rqFrom').value, s=$('rqFromT').value, e=$('rqToT').value; if(!d||!s||!e) return 0; var h=(Date.parse(d+'T'+e)-Date.parse(d+'T'+s))/3600000; return (isFinite(h)&&h>0)?Math.round(h*100)/100:0; }
+// Switch the request form between a car rental (daily, tier-priced) and an hourly non-driving event.
+function rqSetMode(m){
+  _rqMode=(m==='hourly')?'hourly':'daily'; var hr=(_rqMode==='hourly');
+  var base='flex:1;padding:9px 10px;border-radius:9px;font-size:13px;cursor:pointer;';
+  var on='background:var(--gold);color:#000;border:1px solid var(--gold);font-weight:700';
+  var off='background:transparent;color:var(--muted);border:1px solid var(--line2);font-weight:600';
+  if($('rqModeDaily')) $('rqModeDaily').style.cssText=base+(hr?off:on);
+  if($('rqModeHourly')) $('rqModeHourly').style.cssText=base+(hr?on:off);
+  if($('rqEventTypeWrap')) $('rqEventTypeWrap').style.display=hr?'':'none';
+  if($('rqToWrap')) $('rqToWrap').style.display=hr?'none':'';
+  if($('rqFromLab')) $('rqFromLab').textContent=hr?'Event date':'Pickup date';
+  if($('rqFromTLab')) $('rqFromTLab').textContent=hr?'Start time':'Pickup time';
+  if($('rqToTLab')) $('rqToTLab').textContent=hr?'End time':'Return time';
+  if($('rqClientTotalLab')) $('rqClientTotalLab').innerHTML=(hr?'Event total':'Rental total')+' you&#39;re charging your client <span class="faint">($, before add-ons)</span>';
+  EXTRAS.forEach(function(x,i){ var row=$('exrow'+i); if(!row||!x.evHide) return; row.style.display=hr?'none':''; if(hr){ var c=$('exChk'+i); if(c&&c.checked){ c.checked=false; exToggle(i); } } });
+  if(hr && $('rqTo') && $('rqFrom')) $('rqTo').value=$('rqFrom').value;
+  _rqRateKey=''; _rqHrVeh='';   // force a fresh quote on the new pricing basis
+  rqQuote();
+}
+function exDelDefault(i){ return ($('exMode'+i)&&$('exMode'+i).value==='roundtrip') ? 220 : 120; }
+function exToggle(i){
+  var x=EXTRAS[i], amt=$('exAmt'+i), chk=$('exChk'+i);
+  if(chk.checked){ amt.style.display=''; if(x.modes) $('exMode'+i).style.display=''; if(!amt.value) amt.value=(x.modes?exDelDefault(i):x.def); }
+  else { amt.style.display='none'; amt.value=''; if(x.modes) $('exMode'+i).style.display='none'; }
+  rqRender();
+}
+function exDelMode(i){ var d=exDelDefault(i); $('exAmt'+i).value=d; $('exHint'+i).textContent='PB keeps $'+d; rqRender(); }
+function rqExtraData(){
+  var charges={}, names=[], deliveryMode='oneway';
+  EXTRAS.forEach(function(x,i){ var chk=$('exChk'+i); if(!chk||!chk.checked) return;
+    charges[x.key]=Math.max(0, parseFloat(($('exAmt'+i)&&$('exAmt'+i).value)||0)||0); names.push(x.label);
+    if(x.modes) deliveryMode=($('exMode'+i)&&$('exMode'+i).value==='roundtrip')?'roundtrip':'oneway';
+  });
+  return {charges:charges, names:names, deliveryMode:deliveryMode};
+}
+function rqClientRental(){ return Math.max(0, parseFloat($('rqClientTotal').value||0)||0); }
+// Fetch PB's authoritative rental take (tier-aware) for the vehicle+window, then render. Refetches only when
+// the vehicle/dates/times change; editing the client total or extras just re-renders off the cached value.
+function rqQuote(){
+  var veh=$('rqVeh').value, from=$('rqFrom').value, to=$('rqTo').value||from;
+  if(_rqMode==='hourly'){
+    // Hourly rate depends only on the vehicle (config) -> fetch once per vehicle; hours are computed locally.
+    if(veh && veh!==_rqHrVeh){
+      _rqHrVeh=veh; _rqHourlyRate=-1;
+      api('/broker/availability',{token:TOKEN,vehicle:veh,from:from||'',to:from||''})
+        .then(function(j){ _rqHourlyRate=Number(j.hourlyRate)||150; if(veh===_rqHrVeh) rqRender(); })
+        .catch(function(){ _rqHourlyRate=150; if(veh===_rqHrVeh) rqRender(); });
+    }
+  } else if(veh && from){
+    var key=veh+'|'+from+'|'+to+'|'+($('rqFromT').value||'')+'|'+($('rqToT').value||'');
+    if(key!==_rqRateKey){
+      _rqRateKey=key; _rqPbRental=-1;
+      api('/broker/search',{token:TOKEN,pickupDate:from,dropoffDate:to,pickupTime:$('rqFromT').value||'10:00',dropoffTime:$('rqToT').value||'10:00'})
+        .then(function(j){ var v=(j.vehicles||[]).filter(function(x){return x.vehicle===veh;})[0]; _rqPbRental=v?(Number(v.netTotal)||0):0; if(key===_rqRateKey) rqRender(); })
+        .catch(function(){ _rqPbRental=0; if(key===_rqRateKey) rqRender(); });
+    }
+  }
+  rqRender();
+}
+function rqRender(){
+  var box=$('rqQuoteBox'), veh=$('rqVeh').value, from=$('rqFrom').value;
+  if(!veh||!from){ box.style.display='none'; return; }
+  var hourly=(_rqMode==='hourly'), days=rqDays(), hrs=rqHours(), dmult=hourly?1:days;
+  var clientRental=rqClientRental(), pbExtra=0, clientExtra=0, rows='';
+  EXTRAS.forEach(function(x,i){ var chk=$('exChk'+i); if(!chk||!chk.checked) return;
+    var charged=Math.max(0, parseFloat(($('exAmt'+i)&&$('exAmt'+i).value)||0)||0);
+    var mult=x.perDay?dmult:1, pbDef=x.modes?exDelDefault(i):x.def, clPart=charged*mult, pbPart=Math.min(charged,pbDef)*mult;
+    pbExtra+=pbPart; clientExtra+=clPart;
+    rows+='<div style="display:flex;justify-content:space-between;gap:10px;font-size:12px;color:var(--muted);margin-top:3px"><span>'+esc(x.label)+(x.perDay&&dmult>1?(' &times;'+dmult+'d'):'')+'</span><span>client '+money(clPart)+' &middot; PB '+money(pbPart)+'</span></div>';
+  });
+  box.style.display='block';
+  var pbRental;
+  if(hourly){
+    if(_rqHourlyRate===-1){ box.innerHTML='<span class="faint">Calculating Prestige\u2019s hourly rate\u2026</span>'; return; }
+    pbRental=Math.round(hrs*Math.max(0,Number(_rqHourlyRate)||0)*100)/100;
+  } else {
+    if(_rqPbRental===-1){ box.innerHTML='<span class="faint">Calculating Prestige\u2019s rate\u2026</span>'; return; }
+    pbRental=Math.max(0,Number(_rqPbRental)||0);
+  }
+  var clientGross=Math.round((clientRental+clientExtra)*100)/100;
+  var pbTake=Math.round((pbRental+pbExtra)*100)/100;
+  var yourTake=Math.round(Math.max(0,clientGross-pbTake)*100)/100;
+  var shareLabel = hourly
+    ? ('Prestige\u2019s share'+(hrs>0?' ('+hrs+' hr'+(hrs===1?'':'s')+' \u00d7 '+money(_rqHourlyRate)+')':''))
+    : ('Prestige\u2019s share'+(days>1?' ('+days+' days)':''));
+  var warnMsg = hourly
+    ? ((clientRental>0 && hrs>0 && clientRental<pbRental) ? ('Your event total is below Prestige\u2019s hourly charge ('+money(pbRental)+' for '+hrs+' hr'+(hrs===1?'':'s')+').') : '')
+    : ((clientRental>0 && clientRental<pbRental) ? ('Your rental total is below Prestige\u2019s rate ('+money(pbRental)+') \u2014 you\u2019d make nothing on the rental.') : '');
+  var warn = warnMsg ? ('<div style="color:var(--warn);font-size:11.5px;margin-top:6px">'+warnMsg+'</div>') : '';
+  box.innerHTML='<div style="display:flex;justify-content:space-between;font-size:14px"><span>You charge your client</span><b>'+money(clientGross)+'</b></div>'
+    +rows
+    +'<div style="height:1px;background:var(--line2);margin:8px 0"></div>'
+    +'<div style="display:flex;justify-content:space-between;font-size:13px;color:var(--muted)"><span>'+shareLabel+'</span><span>'+money(pbTake)+'</span></div>'
+    +'<div style="display:flex;justify-content:space-between;font-size:15px;margin-top:4px"><span style="color:var(--gold2);font-weight:700">Your take</span><b style="color:var(--gold2)">'+money(yourTake)+'</b></div>'
+    +warn
+    +'<div class="faint" style="font-size:11px;margin-top:6px">Estimate &middot; final confirmed on approval. Deposit is a separate refundable hold.</div>';
+}
+function rqSubmit(){
+  showErr('rqErr','');
+  var hourly=(_rqMode==='hourly'), ex=rqExtraData(), from=$('rqFrom').value;
+  var p={ token:TOKEN, bookingMode:_rqMode, vehicle:$('rqVeh').value, pickupDate:from,
+          dropoffDate: hourly ? from : ($('rqTo').value||from),
+          pickupTime:$('rqFromT').value||'10:00', dropoffTime:$('rqToT').value||'10:00', days:rqDays(),
+          eventType: hourly ? ($('rqEventType').value||'Event') : '',
+          clientFirstName:($('rqCFirst').value||'').trim(), clientLastName:($('rqCLast').value||'').trim(),
+          clientEmail:($('rqCEmail').value||'').trim(), clientPhone:($('rqCPhone').value||'').trim(),
+          clientTotal:rqClientRental(), extraCharges:ex.charges, deliveryMode:ex.deliveryMode,
+          extras:ex.names, notes:($('rqNotes').value||'').trim() };
+  if(!p.vehicle||!p.pickupDate||!p.clientFirstName||!p.clientLastName){ showErr('rqErr','Vehicle, '+(hourly?'event date':'pickup date')+', and client first and last name are required.'); return; }
+  if(hourly && !rqHours()){ showErr('rqErr','For an hourly event, the end time must be after the start time.'); return; }
+  if(!p.clientTotal){ showErr('rqErr','Enter the '+(hourly?'event':'rental')+' total you\u2019re charging your client.'); return; }
+  var days=rqDays(), hrs=rqHours(), dmult=hourly?1:days, clientExtra=0, pbExtra=0;
+  EXTRAS.forEach(function(x,i){ var chk=$('exChk'+i); if(!chk||!chk.checked) return; var charged=Math.max(0,parseFloat(($('exAmt'+i)&&$('exAmt'+i).value)||0)||0); var mult=x.perDay?dmult:1; clientExtra+=charged*mult; pbExtra+=Math.min(charged,(x.modes?exDelDefault(i):x.def))*mult; });
+  var clientGross=Math.round((p.clientTotal+clientExtra)*100)/100;
+  var btn=$('rqSubmit'); busy(btn,true,'Submitting\u2026');
+  api('/broker/submit-request', p).then(function(j){
+    var pbTake=Math.round(((Number(j.netTotal)||0)+pbExtra)*100)/100;
+    var yourTake=Math.round(Math.max(0,clientGross-pbTake)*100)/100;
+    var warn = (j.availabilityHint && j.availabilityHint.available===false && j.availabilityHint.freeDate) ? (' Heads up: that window looks booked \u2014 next free is '+cst(j.availabilityHint.freeDate, j.availabilityHint.freeTime)+'. We\'ll confirm.') : '';
+    var whenRow = hourly
+      ? ('<div class="kv"><span class="k">Event</span><span class="v">'+esc(p.eventType)+'</span></div>'
+        +'<div class="kv"><span class="k">When</span><span class="v">'+esc(cst(p.pickupDate,p.pickupTime))+' \u2013 '+esc(p.dropoffTime)+' <span class="faint">('+hrs+' hr'+(hrs===1?'':'s')+')</span></span></div>')
+      : ('<div class="kv"><span class="k">Dates</span><span class="v">'+esc(cst(p.pickupDate,p.pickupTime))+' \u2192 '+esc(cst(p.dropoffDate,p.dropoffTime))+'</span></div>');
+    openSheet('<h3>Request submitted</h3><p class="muted" style="font-size:14px;margin:0 0 10px">We\'ll review and confirm. You\'ll get a notification either way.'+esc(warn)+'</p>'
+      +'<div class="kv"><span class="k">Vehicle</span><span class="v">'+esc(p.vehicle)+'</span></div>'
+      + whenRow
+      +'<div class="kv"><span class="k">Client</span><span class="v">'+esc(p.clientFirstName+' '+p.clientLastName)+'</span></div>'
+      +'<div class="kv"><span class="k">Client pays</span><span class="v">'+money(clientGross)+'</span></div>'
+      +'<div class="kv"><span class="k">Your take</span><span class="v" style="color:var(--gold2);font-weight:700">'+money(yourTake)+'</span></div>'
+      +'<button class="btn block" style="margin-top:14px" onclick="closeSheet();switchTab(\'trips\')">View my trips</button>');
+    ['rqCFirst','rqCLast','rqCEmail','rqCPhone','rqNotes','rqClientTotal'].forEach(function(id){ if($(id)) $(id).value=''; });
+    EXTRAS.forEach(function(x,i){ var c=$('exChk'+i); if(c&&c.checked){ c.checked=false; exToggle(i); } });
+    _rqRateKey=''; _rqPbRental=0; _rqHrVeh=''; $('rqQuoteBox').style.display='none';
+    loadMe();
+  }).catch(function(e){ showErr('rqErr', e.message); })
+    .then(function(){ busy(btn,false); });
+}
+
+/* ============================ TRIPS ============================ */
+function statusPill(s){
+  s=(s||'').toLowerCase();
+  if(s==='confirmed'||s==='accepted') return '<span class="pill ok">Confirmed</span>';
+  if(s==='pending') return '<span class="pill warn">Pending</span>';
+  if(s==='completed') return '<span class="pill gold">Completed</span>';
+  if(s==='denied'||s==='cancelled'||s==='voided') return '<span class="pill bad">'+(s==='denied'?'Declined':'Cancelled')+'</span>';
+  return '<span class="pill dim">'+esc(s||'—')+'</span>';
+}
+/* ============================ OVERVIEW (Phase 5) ============================ */
+function renderOverview(){
+  var el=$('ovBody');
+  if(!el) return;
+  if(!ME){ el.innerHTML='<div class="loading"><span class="s2"></span> Loading&hellip;</div>'; return; }
+  var trips=ME.trips||[], reqs=ME.requests||[];
+  var tISO=todayISO();
+  var live=trips.filter(function(t){ return t.status!=='cancelled' && t.status!=='voided'; });
+  var upcoming=live.filter(function(t){ return t.status==='confirmed' && (t.pickupDate||'')>=tISO; });
+  var pending=reqs.filter(function(r){ return r.status==='pending'; });
+  var netLife=live.reduce(function(s,t){ return s+(Number(t.brokerFee)||0); },0);
+  var netUp=upcoming.reduce(function(s,t){ return s+(Number(t.brokerFee)||0); },0);
+  var p=ME.profile||{};
+  var fname=esc((p.firstName||((p.name||'').split(/\s+/)[0])||'there'));
+  var next=upcoming.slice().sort(function(a,b){ return (String(a.pickupDate||'')+(a.pickupTime||'')).localeCompare(String(b.pickupDate||'')+(b.pickupTime||'')); })[0];
+  var html='';
+  html+='<div class="ovhello">Welcome back, '+fname+'</div>';
+  html+='<div class="ovsub">Your brokered business at a glance.</div>';
+  html+='<div class="kpi-hero"><div class="kpi-hero-lab">Your net earnings</div><div class="kpi-hero-val">'+money(netLife)+'</div><div class="kpi-hero-sub">'+(netUp>0?('+'+money(netUp)+' from upcoming trips'):('across '+live.length+' trip'+(live.length===1?'':'s')))+'</div></div>';
+  html+='<div class="kpi-row">'
+    +'<div class="kpi"><div class="kpi-v">'+upcoming.length+'</div><div class="kpi-l">Upcoming</div></div>'
+    +'<div class="kpi"><div class="kpi-v">'+pending.length+'</div><div class="kpi-l">Pending</div></div>'
+    +'<div class="kpi"><div class="kpi-v">'+live.length+'</div><div class="kpi-l">Total trips</div></div>'
+    +'</div>';
+  if(next){
+    html+='<div class="ovcard" onclick="switchTab(\'trips\')"><div class="ovcard-lab">Next trip</div>'
+      +'<div class="ovcard-main">'+esc(next.vehicle||'Vehicle')+'</div>'
+      +'<div class="ovcard-sub">'+esc(cst(next.pickupDate,next.pickupTime))+(next.dropoffDate?(' &rarr; '+esc(cst(next.dropoffDate,next.dropoffTime))):'')+'</div>'
+      +(Number(next.brokerFee)?('<div class="ovcard-net">'+money(next.brokerFee)+' net</div>'):'')
+      +'</div>';
+  }
+  html+='<div class="ovactions">'
+    +'<button class="btn block" onclick="switchTab(\'search\')">Find availability</button>'
+    +'<button class="ghost" onclick="switchTab(\'request\')">New booking request</button>'
+    +'</div>';
+  if(pending.length){ html+='<div class="note" style="margin-top:12px">'+pending.length+' request'+(pending.length===1?'':'s')+' awaiting confirmation. We\'ll notify you when '+(pending.length===1?'it is':'they are')+' accepted.</div>'; }
+  el.innerHTML=html;
+}
+
+function renderTrips(){
+  var body=$('tripsBody');
+  if(!ME){ body.innerHTML='<div class="loading"><span class="s2"></span> Loading…</div>'; return; }
+  var trips=ME.trips||[], reqs=ME.requests||[], notifs=ME.notifications||[];
+  var tISO=todayISO();
+  var upcoming=trips.filter(function(t){ return (t.status==='confirmed') && (t.pickupDate||'')>=tISO; });
+  var past=trips.filter(function(t){ return !((t.status==='confirmed') && (t.pickupDate||'')>=tISO) && t.status!=='cancelled' && t.status!=='voided'; });
+  var cancelled=trips.filter(function(t){ return t.status==='cancelled'||t.status==='voided'; });
+  var pending=reqs.filter(function(r){ return r.status==='pending'; });
+  var decided=reqs.filter(function(r){ return r.status==='denied'; });
+
+  function tripCard(t){
+    return '<div class="trip"><div class="th"><div><div class="tn">'+esc(t.vehicle||'Vehicle')+'</div>'
+      +'<div class="td">'+esc(cst(t.pickupDate,t.pickupTime))+(t.dropoffDate?(' → '+esc(cst(t.dropoffDate,t.dropoffTime))):'')+'</div>'
+      +(t.clientName?('<div class="td">Client: '+esc(t.clientName)+'</div>'):'')
+      +'</div><div style="text-align:right">'+statusPill(t.status)+(Number(t.brokerFee)?('<div class="faint" style="font-size:12px;margin-top:5px">'+money(t.brokerFee)+' net</div>'):'')+'</div></div></div>';
+  }
+  function reqCard(r){
+    return '<div class="trip"><div class="th"><div><div class="tn">'+esc(r.vehicle||'Vehicle')+'</div>'
+      +'<div class="td">'+esc(cst(r.pickupDate,r.pickupTime))+(r.dropoffDate?(' → '+esc(cst(r.dropoffDate,r.dropoffTime))):'')+'</div>'
+      +(r.clientName?('<div class="td">Client: '+esc(r.clientName)+'</div>'):'')
+      +(r.denyReason?('<div class="td" style="color:#fca5a5">'+esc(r.denyReason)+'</div>'):'')
+      +'</div><div style="text-align:right">'+statusPill(r.status)+(Number(r.clientGross)?('<div class="faint" style="font-size:12px;margin-top:5px">'+money(r.clientGross)+' client total</div>'):'')+'</div></div></div>';
+  }
+  function sec(title, items, render){ if(!items.length) return ''; return '<div class="sectitle" style="font-size:16px;margin:18px 2px 10px">'+title+' <span class="faint" style="font-size:13px">('+items.length+')</span></div>'+items.map(render).join(''); }
+
+  var html='';
+  html+=sec('Pending requests', pending, reqCard);
+  html+=sec('Upcoming', upcoming, tripCard);
+  html+=sec('Past trips', past, tripCard);
+  html+=sec('Declined requests', decided, reqCard);
+  html+=sec('Cancelled', cancelled, tripCard);
+  if(!html) html='<div class="empty">No trips yet. Search availability and submit your first request.</div>';
+
+  if(notifs.length){
+    html+='<div class="sectitle" style="font-size:16px;margin:20px 2px 8px">Activity</div><div class="panel feed">'
+      +notifs.slice(0,20).map(function(n){ return '<div class="fi"><span class="fdot"></span><div><div>'+esc(n.text||'')+'</div><div class="faint" style="font-size:11.5px;margin-top:2px">'+esc(new Date(n.at||0).toLocaleString('en-US',{timeZone:'America/Chicago'}))+' CT</div></div></div>'; }).join('')
+      +'</div>';
+  }
+  body.innerHTML=html;
+}
+
+/* ============================ ACCOUNT ============================ */
+function renderAccount(){
+  var el=$('acctPanel');
+  if(!ME){ el.innerHTML='<div class="loading"><span class="s2"></span> Loading…</div>'; return; }
+  var p=ME.profile||{};
+  var ph=p.photo;
+  var initials=((p.name)||'B').trim().split(/\s+/).map(function(w){return w[0];}).slice(0,2).join('').toUpperCase();
+  el.innerHTML=
+    '<div style="display:flex;gap:14px;align-items:center;margin-bottom:6px">'
+      +'<div class="avatar" style="width:60px;height:60px;font-size:22px" onclick="document.getElementById(\'photoInput\').click()">'+(ph?'<img src="'+esc(ph)+'">':esc(initials))+'</div>'
+      +'<div><div style="font-weight:700;font-size:17px">'+esc(p.name||'Broker')+'</div><div class="muted" style="font-size:13.5px">'+esc(p.email||'')+'</div>'
+      +'<button class="ghost" style="margin-top:6px" onclick="document.getElementById(\'photoInput\').click()">Change photo</button></div>'
+    +'</div>'
+    +'<input id="photoInput" type="file" accept="image/*" style="display:none" onchange="onPhoto(event)">'
+    +'<div class="panel" style="background:var(--goldsoft);border-color:rgba(201,169,98,.3);margin-top:12px"><div class="kv" style="padding:2px 0"><span class="k" style="color:var(--gold2)">Your wholesale rate</span><span class="v big" style="color:var(--gold2);font-size:22px">'+(ME.discountPct||0)+'% off</span></div><div class="faint" style="font-size:12px">You see net rates; mark up to your client as you wish.</div></div>'
+    +'<hr class="hr">'
+    +'<label class="fld"><span class="lab">Phone</span><input id="acPhone" value="'+esc(p.phone||'')+'"></label>'
+    +'<label class="fld"><span class="lab">Website</span><input id="acSite" value="'+esc(p.website||'')+'"></label>'
+    +'<label class="fld"><span class="lab">Social handles</span><textarea id="acSocial">'+esc(p.socials||'')+'</textarea></label>'
+    +'<button class="btn block" id="acSave" onclick="saveProfile()">Save profile</button>'
+    +'<hr class="hr">'
+    +'<div class="row" style="justify-content:space-between;align-items:center"><button class="ghost" id="acPush" onclick="enablePush()">Enable notifications</button><button class="ghost" onclick="signOut()">Sign out</button></div>';
+  refreshPushBtn();
+}
+function saveProfile(){
+  var btn=$('acSave'); busy(btn,true,'Saving…');
+  api('/broker/save-profile', { token:TOKEN, phone:$('acPhone').value, website:$('acSite').value, socials:$('acSocial').value })
+  .then(function(){ toast('Saved','ok'); return loadMe(); })
+  .catch(function(e){ toast(e.message,'bad'); })
+  .then(function(){ busy(btn,false); });
+}
+function onPhoto(ev){
+  var f=ev.target.files&&ev.target.files[0]; if(!f) return;
+  var img=new Image(), rd=new FileReader();
+  rd.onload=function(){ img.onload=function(){
+    var mx=512, w=img.width, h=img.height, s=Math.min(1, mx/Math.max(w,h));
+    var c=document.createElement('canvas'); c.width=Math.round(w*s); c.height=Math.round(h*s);
+    c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+    var data=c.toDataURL('image/jpeg',0.82);
+    toast('Uploading photo…');
+    api('/broker/save-profile', { token:TOKEN, photo:data }).then(function(){ toast('Photo updated','ok'); return loadMe(); }).then(function(){ renderAccount(); topRight(); }).catch(function(e){ toast(e.message,'bad'); });
+  }; img.src=rd.result; };
+  rd.readAsDataURL(f);
+}
+
+/* ============================ PWA + push ============================ */
+function registerSW(){ if('serviceWorker' in navigator){ return navigator.serviceWorker.register('sw.js').catch(function(){ return null; }); } return Promise.resolve(null); }
+function registerPush(){
+  if(!(FLAGS.webPush) || !VAPID || !('serviceWorker' in navigator) || !('PushManager' in window)) return;
+  registerSW().then(function(reg){
+    if(!reg) return;
+    navigator.serviceWorker.ready.then(function(r){
+      if(r.active) r.active.postMessage({type:'pb-push-auth', role:'broker', token:TOKEN, worker:WORKER, vapid:VAPID});
+    });
+  });
+  refreshPushBtn();
+}
+function refreshPushBtn(){
+  var b=$('acPush'); if(!b) return;
+  if(!('Notification' in window)){ b.style.display='none'; return; }
+  if(Notification.permission==='granted'){ b.textContent='Notifications on ✓'; b.disabled=true; }
+  else if(Notification.permission==='denied'){ b.textContent='Notifications blocked'; b.disabled=true; }
+  else { b.textContent='Enable notifications'; b.disabled=false; }
+}
+function enablePush(){
+  if(!('Notification' in window)) return;
+  Notification.requestPermission().then(function(perm){
+    if(perm!=='granted'){ toast('Notifications not enabled','bad'); refreshPushBtn(); return; }
+    navigator.serviceWorker.ready.then(function(reg){
+      reg.active && reg.active.postMessage({type:'pb-push-auth', role:'broker', token:TOKEN, worker:WORKER, vapid:VAPID});
+      return reg.pushManager.getSubscription().then(function(sub){
+        if(sub) return sub;
+        return reg.pushManager.subscribe({ userVisibleOnly:true, applicationServerKey:urlB64(VAPID) });
+      });
+    }).then(function(sub){
+      return api('/push/subscribe', { role:'broker', token:TOKEN, subscription:sub.toJSON() });
+    }).then(function(){ toast('Notifications on','ok'); refreshPushBtn(); })
+      .catch(function(e){ toast('Could not enable notifications','bad'); });
+  });
+}
+function urlB64(s){ s=(s||'').replace(/-/g,'+').replace(/_/g,'/'); while(s.length%4) s+='='; var b=atob(s), u=new Uint8Array(b.length); for(var i=0;i<b.length;i++) u[i]=b.charCodeAt(i); return u; }
+
+var _deferredPrompt=null;
+window.addEventListener('beforeinstallprompt', function(e){ e.preventDefault(); _deferredPrompt=e; maybeShowInstall(); });
+window.addEventListener('appinstalled', function(){ localStorage.setItem(K_A2HS,'1'); dismissInstall(); });
+function isStandalone(){ return (window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone===true; }
+function maybeShowInstall(){
+  if(!TOKEN) return;
+  if(isStandalone() || localStorage.getItem(K_A2HS)==='1') return;
+  var isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent);
+  if(_deferredPrompt || isIOS){ $('instbar').classList.add('show'); if(isIOS && !_deferredPrompt){ $('instBtn').textContent='How'; } }
+}
+function doInstall(){
+  if(_deferredPrompt){ _deferredPrompt.prompt(); _deferredPrompt.userChoice.then(function(c){ if(c&&c.outcome==='accepted') localStorage.setItem(K_A2HS,'1'); dismissInstall(); _deferredPrompt=null; }); return; }
+  // iOS instructions
+  openSheet('<h3>Install &amp; start</h3><p class="muted" style="font-size:14px">1. Tap the <b>Share</b> icon in Safari.<br>2. Choose <b>Add to Home Screen</b> to download it.<br>3. Open <b>PB Broker</b> from your home screen &#8212; you\'ll stay signed in.</p><button class="btn block" style="margin-top:12px" onclick="closeSheet()">Got it</button>');
+}
+function dismissInstall(){ $('instbar').classList.remove('show'); localStorage.setItem(K_A2HS,'1'); }
+
+/* ============================ sheet ============================ */
+function openSheet(html){ $('ovSheet').innerHTML=html; $('ov').classList.add('show'); }
+function closeSheet(){ $('ov').classList.remove('show'); }
+$('ov').addEventListener('click', function(e){ if(e.target===$('ov')) closeSheet(); });
+
+/* ============================ boot ============================ */
+(function boot(){
+  if(FLAGS && FLAGS.brokerPortal===false){
+    document.body.innerHTML='<div style="max-width:460px;margin:80px auto;padding:0 20px;text-align:center"><div class="serif" style="font-family:Georgia,serif;font-size:26px;font-weight:800;color:#C9A962">Prestige Black</div><p style="color:rgba(255,255,255,.6);margin-top:14px">The Broker Portal is temporarily unavailable. Please check back soon.</p></div>';
+    return;
+  }
+  registerSW();
+  // default search dates: today + tomorrow
+  var t=new Date(), tm=new Date(Date.now()+86400000);
+  var iso=function(d){ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); };
+  ['seFrom','rqFrom'].forEach(function(id){ var e=$(id); if(e) e.value=iso(t); });
+  ['seTo','rqTo'].forEach(function(id){ var e=$(id); if(e) e.value=iso(tm); });
+  $('siCode') && $('siCode').addEventListener('keydown', function(e){ if(e.key==='Enter') siVerify(); });
+  $('siEmail') && $('siEmail').addEventListener('keydown', function(e){ if(e.key==='Enter') siRequest(); });
+
+  if(TOKEN){
+    var _la=Number(localStorage.getItem(K_LAST)||0);
+    if(_la && (Date.now()-_la)>IDLE_MAX){ localStorage.removeItem(K_TOKEN); localStorage.removeItem(K_EMAIL); localStorage.removeItem(K_LAST); TOKEN=''; }
+  }
+  if(TOKEN){ enterApp(); }
+  else { $('gate').style.display='flex'; }
+})();
+</script>
+</body>
+</html>
